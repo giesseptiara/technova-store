@@ -1,6 +1,8 @@
 import MainLayout from "../../layouts/MainLayout";
-import { useCartStore } from "../../store/cartStore";
+
 import { Link } from "react-router-dom";
+
+import { useCartStore } from "../../store/cartStore";
 
 export default function Cart() {
   const {
@@ -11,84 +13,304 @@ export default function Cart() {
     getTotalPrice,
   } = useCartStore();
 
+  const subtotal =
+    getTotalPrice();
+
+  const shipping =
+    subtotal > 0
+      ? 25000
+      : 0;
+
+  const total =
+    subtotal + shipping;
+
   return (
     <MainLayout>
-      <div className="max-w-6xl mx-auto px-4 py-10">
-        <h1 className="text-4xl font-bold mb-8">
+
+      <div
+        className="
+        max-w-7xl
+        mx-auto
+        px-4
+        py-12
+        "
+      >
+        <h1
+          className="
+          text-5xl
+          font-bold
+          mb-10
+          "
+        >
           Shopping Cart
         </h1>
 
         {cart.length === 0 ? (
-          <p>Cart is empty</p>
+          <div
+            className="
+            bg-white
+            rounded-3xl
+            p-12
+            text-center
+            border
+            "
+          >
+            <h2
+              className="
+              text-2xl
+              font-semibold
+              "
+            >
+              Your cart is empty
+            </h2>
+
+            <p
+              className="
+              text-slate-500
+              mt-3
+              "
+            >
+              Browse products and
+              start shopping.
+            </p>
+
+            <Link
+              to="/products"
+              className="
+              inline-block
+              mt-6
+              bg-blue-600
+              text-white
+              px-6
+              py-3
+              rounded-xl
+              "
+            >
+              Browse Products
+            </Link>
+          </div>
         ) : (
-          <>
-            <div className="space-y-5">
+          <div
+            className="
+            grid
+            lg:grid-cols-3
+            gap-8
+            "
+          >
+            {/* CART ITEMS */}
+
+            <div className="lg:col-span-2 space-y-5">
+
               {cart.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white p-4 rounded-xl border flex justify-between"
+                  className="
+                  bg-white
+                  rounded-3xl
+                  border
+                  p-5
+                  flex
+                  flex-col
+                  md:flex-row
+                  gap-5
+                  "
                 >
-                  <div>
-                    <h3 className="font-semibold">
+                  <img
+                    src={item.image_url}
+                    alt={item.name}
+                    className="
+                    w-full
+                    md:w-40
+                    h-40
+                    object-cover
+                    rounded-2xl
+                    "
+                  />
+
+                  <div className="flex-1">
+
+                    <h3
+                      className="
+                      text-xl
+                      font-semibold
+                      "
+                    >
                       {item.name}
                     </h3>
 
-                    <p>
+                    <p
+                      className="
+                      text-blue-600
+                      font-bold
+                      text-lg
+                      mt-2
+                      "
+                    >
                       Rp{" "}
                       {item.price.toLocaleString()}
                     </p>
-                  </div>
 
-                  <div className="flex gap-2">
+                    <div
+                      className="
+                      flex
+                      items-center
+                      gap-3
+                      mt-5
+                      "
+                    >
+                      <button
+                        onClick={() =>
+                          decreaseQuantity(
+                            item.id
+                          )
+                        }
+                        className="
+                        w-10
+                        h-10
+                        rounded-lg
+                        border
+                        "
+                      >
+                        -
+                      </button>
+
+                      <span
+                        className="
+                        font-semibold
+                        "
+                      >
+                        {item.quantity}
+                      </span>
+
+                      <button
+                        onClick={() =>
+                          addToCart(item)
+                        }
+                        className="
+                        w-10
+                        h-10
+                        rounded-lg
+                        border
+                        "
+                      >
+                        +
+                      </button>
+                    </div>
+
                     <button
                       onClick={() =>
-                        decreaseQuantity(item.id)
+                        removeFromCart(
+                          item.id
+                        )
                       }
+                      className="
+                      mt-5
+                      text-red-500
+                      "
                     >
-                      -
+                      Remove Item
                     </button>
 
-                    <span>
-                      {item.quantity}
-                    </span>
-
-                    <button
-                      onClick={() =>
-                        addToCart(item)
-                      }
-                    >
-                      +
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        removeFromCart(item.id)
-                      }
-                    >
-                      Delete
-                    </button>
                   </div>
                 </div>
               ))}
+
             </div>
 
-            <div className="mt-10">
-              <h2 className="text-2xl font-bold">
-                Total:
-                Rp{" "}
-                {getTotalPrice().toLocaleString()}
-              </h2>
+            {/* ORDER SUMMARY */}
 
-              <Link
-                to="/checkout"
-                className="bg-blue-600 text-white px-6 py-3 rounded-xl inline-block mt-4"
+            <div>
+
+              <div
+                className="
+                bg-white
+                rounded-3xl
+                border
+                p-6
+                sticky
+                top-24
+                "
               >
-                Checkout
-              </Link>
+                <h2
+                  className="
+                  text-2xl
+                  font-bold
+                  mb-6
+                  "
+                >
+                  Order Summary
+                </h2>
+
+                <div className="space-y-4">
+
+                  <div className="flex justify-between">
+                    <span>
+                      Subtotal
+                    </span>
+
+                    <span>
+                      Rp{" "}
+                      {subtotal.toLocaleString()}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <span>
+                      Shipping
+                    </span>
+
+                    <span>
+                      Rp{" "}
+                      {shipping.toLocaleString()}
+                    </span>
+                  </div>
+
+                  <hr />
+
+                  <div
+                    className="
+                    flex
+                    justify-between
+                    font-bold
+                    text-xl
+                    "
+                  >
+                    <span>Total</span>
+
+                    <span>
+                      Rp{" "}
+                      {total.toLocaleString()}
+                    </span>
+                  </div>
+
+                </div>
+
+                <Link
+                  to="/checkout"
+                  className="
+                  block
+                  text-center
+                  mt-8
+                  bg-blue-600
+                  hover:bg-blue-700
+                  text-white
+                  py-4
+                  rounded-xl
+                  font-semibold
+                  transition
+                  "
+                >
+                  Proceed To Checkout
+                </Link>
+
+              </div>
+
             </div>
-          </>
+
+          </div>
         )}
       </div>
+
     </MainLayout>
   );
 }

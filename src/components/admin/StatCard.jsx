@@ -6,20 +6,18 @@ export default function StatCard({
     <div
       className="
       bg-white
+      rounded-3xl
       p-6
-      rounded-2xl
       shadow-sm
+      border
+      border-slate-200
       "
     >
-      <h3
-        className="
-        text-slate-500
-        "
-      >
+      <p className="text-slate-500 text-sm">
         {title}
-      </h3>
+      </p>
 
-      <p
+      <h2
         className="
         text-3xl
         font-bold
@@ -27,7 +25,7 @@ export default function StatCard({
         "
       >
         {value}
-      </p>
+      </h2>
     </div>
   );
 }

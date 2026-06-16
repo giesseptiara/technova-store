@@ -5,15 +5,18 @@ export default function ProductSearch({
   return (
     <input
       type="text"
-      placeholder="Search product..."
+      placeholder="Search products..."
       value={value}
       onChange={onChange}
       className="
       w-full
+      p-4
+      rounded-2xl
       border
-      rounded-xl
-      px-4
-      py-3
+      border-slate-300
+      focus:outline-none
+      focus:ring-4
+      focus:ring-blue-100
       "
     />
   );

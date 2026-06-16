@@ -1,156 +1,359 @@
-import { useState }
-from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import AdminLayout
-from "../../layouts/AdminLayout";
+import AdminLayout from "../../layouts/AdminLayout";
 
-import {
-  adminProductService,
-}
-from "../../services/adminProductService";
+import { adminProductService } from "../../services/adminProductService";
+import { categoryService } from "../../services/categoryService";
 
 export default function ProductForm() {
+  const navigate = useNavigate();
 
-  const [form,
-    setForm] = useState({
-      name: "",
-      price: "",
-      stock: "",
-      description: "",
-      category_id: "",
-    });
+  const [loading, setLoading] = useState(false);
 
-  const [image,
-    setImage] = useState(null);
+  const [image, setImage] = useState(null);
 
-  const handleSubmit =
-    async (e) => {
+  const [preview, setPreview] = useState("");
 
-      e.preventDefault();
+  const [categories, setCategories] = useState([]);
 
-      try {
+  const [form, setForm] = useState({
+    name: "",
+    price: "",
+    stock: "",
+    description: "",
+    category_id: "",
+  });
 
-        let imageUrl = "";
+  useEffect(() => {
+    loadCategories();
+  }, []);
 
-        if (image) {
-          imageUrl =
-            await adminProductService.uploadImage(
-              image
-            );
-        }
+  const loadCategories = async () => {
+    const data =
+      await categoryService.getCategories();
 
-        await adminProductService.createProduct({
-          ...form,
-          image_url:
-            imageUrl,
-        });
+    setCategories(data || []);
+  };
 
-        alert(
-          "Product created"
-        );
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
 
-      } catch (err) {
+    if (!file) return;
 
-        alert(
-          err.message
-        );
+    setImage(file);
 
+    setPreview(
+      URL.createObjectURL(file)
+    );
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+
+      let imageUrl = "";
+
+      if (image) {
+        imageUrl =
+          await adminProductService.uploadImage(
+            image
+          );
       }
-    };
+
+      await adminProductService.createProduct({
+        ...form,
+        image_url: imageUrl,
+      });
+
+      alert(
+        "Product created successfully"
+      );
+
+      navigate("/admin/products");
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <AdminLayout>
+      <div className="max-w-5xl mx-auto">
 
-      <h1
-        className="
-        text-3xl
-        font-bold
-        mb-8
-        "
-      >
-        Add Product
-      </h1>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-slate-900">
+            Add Product
+          </h1>
 
-      <form
-        onSubmit={handleSubmit}
-        className="
-        bg-white
-        p-6
-        rounded-2xl
-        space-y-4
-        "
-      >
-        <input
-          placeholder="Product Name"
-          className="border p-3 w-full"
-          onChange={(e) =>
-            setForm({
-              ...form,
-              name:
-                e.target.value,
-            })
-          }
-        />
+          <p className="text-slate-500 mt-2">
+            Create a new product for your store.
+          </p>
+        </div>
 
-        <input
-          placeholder="Price"
-          className="border p-3 w-full"
-          onChange={(e) =>
-            setForm({
-              ...form,
-              price:
-                e.target.value,
-            })
-          }
-        />
-
-        <input
-          placeholder="Stock"
-          className="border p-3 w-full"
-          onChange={(e) =>
-            setForm({
-              ...form,
-              stock:
-                e.target.value,
-            })
-          }
-        />
-
-        <textarea
-          placeholder="Description"
-          className="border p-3 w-full"
-          onChange={(e) =>
-            setForm({
-              ...form,
-              description:
-                e.target.value,
-            })
-          }
-        />
-
-        <input
-          type="file"
-          onChange={(e) =>
-            setImage(
-              e.target.files[0]
-            )
-          }
-        />
-
-        <button
+        <form
+          onSubmit={handleSubmit}
           className="
-          bg-blue-600
-          text-white
-          px-6
-          py-3
-          rounded-xl
+          bg-white
+          rounded-3xl
+          shadow-sm
+          border
+          border-slate-200
+          p-8
           "
         >
-          Save Product
-        </button>
 
-      </form>
+          <div className="grid md:grid-cols-2 gap-8">
 
+            {/* LEFT */}
+
+            <div>
+
+              <label className="block mb-2 font-medium">
+                Product Name
+              </label>
+
+              <input
+                value={form.name}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    name: e.target.value,
+                  })
+                }
+                className="
+                w-full
+                border
+                border-slate-300
+                rounded-xl
+                px-4
+                py-3
+                focus:outline-none
+                focus:ring-2
+                focus:ring-blue-500
+                "
+                placeholder="MacBook Pro M4"
+              />
+
+              <label className="block mt-6 mb-2 font-medium">
+                Price
+              </label>
+
+              <input
+                type="number"
+                value={form.price}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    price: e.target.value,
+                  })
+                }
+                className="
+                w-full
+                border
+                border-slate-300
+                rounded-xl
+                px-4
+                py-3
+                "
+                placeholder="25000000"
+              />
+
+              <label className="block mt-6 mb-2 font-medium">
+                Stock
+              </label>
+
+              <input
+                type="number"
+                value={form.stock}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    stock: e.target.value,
+                  })
+                }
+                className="
+                w-full
+                border
+                border-slate-300
+                rounded-xl
+                px-4
+                py-3
+                "
+                placeholder="50"
+              />
+
+              <label className="block mt-6 mb-2 font-medium">
+                Category
+              </label>
+
+              <select
+                value={form.category_id}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    category_id:
+                      e.target.value,
+                  })
+                }
+                className="
+                w-full
+                border
+                border-slate-300
+                rounded-xl
+                px-4
+                py-3
+                "
+              >
+                <option value="">
+                  Select Category
+                </option>
+
+                {categories.map(
+                  (category) => (
+                    <option
+                      key={category.id}
+                      value={category.id}
+                    >
+                      {category.name}
+                    </option>
+                  )
+                )}
+              </select>
+
+            </div>
+
+            {/* RIGHT */}
+
+            <div>
+
+              <label className="block mb-2 font-medium">
+                Product Image
+              </label>
+
+              <input
+                type="file"
+                onChange={handleImageChange}
+                className="
+                w-full
+                border
+                border-slate-300
+                rounded-xl
+                p-3
+                "
+              />
+
+              <div
+                className="
+                mt-4
+                h-72
+                border-2
+                border-dashed
+                border-slate-300
+                rounded-2xl
+                overflow-hidden
+                flex
+                items-center
+                justify-center
+                "
+              >
+                {preview ? (
+                  <img
+                    src={preview}
+                    alt="Preview"
+                    className="
+                    w-full
+                    h-full
+                    object-cover
+                    "
+                  />
+                ) : (
+                  <span className="text-slate-400">
+                    Image Preview
+                  </span>
+                )}
+              </div>
+
+              <label className="block mt-6 mb-2 font-medium">
+                Description
+              </label>
+
+              <textarea
+                rows={6}
+                value={form.description}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    description:
+                      e.target.value,
+                  })
+                }
+                className="
+                w-full
+                border
+                border-slate-300
+                rounded-xl
+                px-4
+                py-3
+                "
+                placeholder="Product description..."
+              />
+
+            </div>
+
+          </div>
+
+          <div
+            className="
+            flex
+            justify-end
+            gap-4
+            mt-8
+            "
+          >
+
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  "/admin/products"
+                )
+              }
+              className="
+              px-6
+              py-3
+              border
+              rounded-xl
+              "
+            >
+              Cancel
+            </button>
+
+            <button
+              disabled={loading}
+              className="
+              px-6
+              py-3
+              bg-blue-600
+              hover:bg-blue-700
+              text-white
+              rounded-xl
+              font-medium
+              "
+            >
+              {loading
+                ? "Saving..."
+                : "Create Product"}
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
     </AdminLayout>
   );
 }

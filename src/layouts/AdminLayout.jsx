@@ -4,19 +4,19 @@ export default function AdminLayout({
   children,
 }) {
   return (
-    <div className="flex">
+    <div className="min-h-screen bg-slate-100 flex">
 
       <AdminSidebar />
 
       <main
         className="
         flex-1
-        p-8
-        bg-slate-100
-        min-h-screen
+        overflow-y-auto
         "
       >
-        {children}
+        <div className="p-8">
+          {children}
+        </div>
       </main>
 
     </div>

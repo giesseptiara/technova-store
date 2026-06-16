@@ -1,22 +1,16 @@
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 
-export default function MainLayout({
-  children,
-}) {
+export default function MainLayout({ children }) {
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <h1 className="text-xl font-bold">
-            TechNova Store
-          </h1>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      <Navbar />
 
-      <main>
+      <main className="flex-1">
         {children}
       </main>
+
+      <Footer />
     </div>
   );
 }

@@ -4,15 +4,17 @@ export default function CategoryFilter({
   onSelect,
 }) {
   return (
-    <div className="flex gap-3 flex-wrap">
+    <div className="flex flex-wrap gap-3">
       <button
         onClick={() => onSelect("")}
-        className="
-        px-4
-        py-2
-        border
-        rounded-lg
-        "
+        className={`
+          px-5 py-2 rounded-full
+          ${
+            selected === ""
+              ? "bg-blue-600 text-white"
+              : "bg-white border"
+          }
+        `}
       >
         All
       </button>
@@ -23,12 +25,14 @@ export default function CategoryFilter({
           onClick={() =>
             onSelect(cat.name)
           }
-          className="
-          px-4
-          py-2
-          border
-          rounded-lg
-          "
+          className={`
+            px-5 py-2 rounded-full
+            ${
+              selected === cat.name
+                ? "bg-blue-600 text-white"
+                : "bg-white border"
+            }
+          `}
         >
           {cat.name}
         </button>

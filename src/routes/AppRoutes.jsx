@@ -20,6 +20,7 @@ import Orders from "../pages/public/Orders";
 import Profile from "../pages/public/Profile";
 import NotFound from "../pages/public/NotFound";
 
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -148,6 +149,8 @@ export default function AppRoutes() {
         path="*"
         element={<NotFound />}
       />
+
+
 
     </Routes>
   );

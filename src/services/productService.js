@@ -42,4 +42,37 @@ export const productService = {
 
     return data;
   },
+
+  async createProduct(data) {
+  const { error } =
+    await supabase
+      .from("products")
+      .insert([data]);
+
+  if (error) throw error;
+},
+
+async updateProduct(id, data) {
+  const { error } =
+    await supabase
+      .from("products")
+      .update(data)
+      .eq("id", id);
+
+  if (error) throw error;
+},
+
+
+async deleteProduct(id) {
+  const { error } =
+    await supabase
+      .from("products")
+      .delete()
+      .eq("id", id);
+
+  if (error) throw error;
+},
+
+
+
 };

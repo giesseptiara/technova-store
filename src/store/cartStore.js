@@ -37,18 +37,22 @@ export const useCartStore = create(
         }),
 
       decreaseQuantity: (id) =>
-        set((state) => ({
-          cart: state.cart
-            .map((item) =>
-              item.id === id
-                ? {
-                    ...item,
-                    quantity: item.quantity - 1,
-                  }
-                : item
-            )
-            .filter((item) => item.quantity > 0),
-        })),
+      set((state) => ({
+        cart: state.cart
+          .map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  quantity:
+                    item.quantity - 1,
+                }
+              : item
+          )
+          .filter(
+            (item) =>
+              item.quantity > 0
+          ),
+      })),
 
       removeFromCart: (id) =>
         set((state) => ({

@@ -1,57 +1,42 @@
 import { useEffect, useState } from "react";
 
+import MainLayout from "../../layouts/MainLayout";
+
 import useProducts from "../../hooks/useProducts";
 
-import {
-  productService,
-} from "../../services/productService";
+import ProductGrid from "../../components/products/ProductGrid";
+import ProductSearch from "../../components/products/ProductSearch";
+import CategoryFilter from "../../components/products/CategoryFilter";
 
-import ProductGrid
-from "../../components/products/ProductGrid";
-
-import ProductSearch
-from "../../components/products/ProductSearch";
-
-import CategoryFilter
-from "../../components/products/CategoryFilter";
-
-import MainLayout
-from "../../layouts/MainLayout";
+import { productService } from "../../services/productService";
 
 export default function Products() {
+  const { products, loading } =
+    useProducts();
 
-  const {
-    products,
-    loading,
-  } = useProducts();
+  const [categories, setCategories] =
+    useState([]);
 
-  const [categories,
-    setCategories] = useState([]);
+  const [search, setSearch] =
+    useState("");
 
-  const [search,
-    setSearch] = useState("");
-
-  const [category,
-    setCategory] = useState("");
+  const [category, setCategory] =
+    useState("");
 
   useEffect(() => {
-
-    const loadCategories =
+    const fetchCategories =
       async () => {
-
         const data =
           await productService.getCategories();
 
         setCategories(data);
       };
 
-    loadCategories();
-
+    fetchCategories();
   }, []);
 
   const filteredProducts =
     products.filter((product) => {
-
       const searchMatch =
         product.name
           .toLowerCase()
@@ -73,27 +58,36 @@ export default function Products() {
 
   return (
     <MainLayout>
-
       <div
         className="
         max-w-7xl
         mx-auto
         px-4
-        py-10
+        py-12
         "
       >
-        <h1
-          className="
-          text-4xl
-          font-bold
-          mb-8
-          "
-        >
-          Products
-        </h1>
+        <div className="mb-12">
+          <h1
+            className="
+            text-5xl
+            font-bold
+            "
+          >
+            Browse Products
+          </h1>
 
-        <div className="space-y-4 mb-8">
+          <p
+            className="
+            text-slate-500
+            mt-3
+            "
+          >
+            Discover premium
+            technology products.
+          </p>
+        </div>
 
+        <div className="space-y-5 mb-10">
           <ProductSearch
             value={search}
             onChange={(e) =>
@@ -108,7 +102,6 @@ export default function Products() {
             selected={category}
             onSelect={setCategory}
           />
-
         </div>
 
         {loading ? (
@@ -120,9 +113,7 @@ export default function Products() {
             }
           />
         )}
-
       </div>
-
     </MainLayout>
   );
 }

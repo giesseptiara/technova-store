@@ -1,15 +1,12 @@
 import { supabase } from "./supabase";
 
 export const dashboardService = {
-
   async getStats() {
-
     const [
       products,
       users,
       orders,
     ] = await Promise.all([
-
       supabase
         .from("products")
         .select("*", {
@@ -30,23 +27,21 @@ export const dashboardService = {
           count: "exact",
           head: true,
         }),
-
     ]);
 
-    const { data: revenue } =
-      await supabase
-        .from("orders")
-        .select("total_price");
+    const {
+      data: revenueData,
+    } = await supabase
+      .from("orders")
+      .select("total_price");
 
     const totalRevenue =
-      revenue.reduce(
-        (sum, order) =>
+      revenueData?.reduce(
+        (sum, item) =>
           sum +
-          Number(
-            order.total_price
-          ),
+          Number(item.total_price),
         0
-      );
+      ) || 0;
 
     return {
       products:
@@ -61,5 +56,35 @@ export const dashboardService = {
       revenue:
         totalRevenue,
     };
+  },
+
+  async getRecentOrders() {
+    const { data, error } =
+      await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", {
+          ascending: false,
+        })
+        .limit(5);
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  async getRecentProducts() {
+    const { data, error } =
+      await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", {
+          ascending: false,
+        })
+        .limit(5);
+
+    if (error) throw error;
+
+    return data;
   },
 };

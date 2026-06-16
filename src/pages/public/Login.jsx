@@ -1,11 +1,6 @@
-import { useForm }
-from "react-hook-form";
-
-import { useNavigate }
-from "react-router-dom";
-
-import { authService }
-from "../../services/authService";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { authService } from "../../services/authService";
 
 export default function Login() {
 
@@ -35,27 +30,29 @@ export default function Login() {
     };
 
   return (
+  <div className="min-h-screen bg-slate-100 flex items-center justify-center">
+
     <div
       className="
+      bg-white
+      shadow-lg
+      rounded-3xl
+      p-10
+      w-full
       max-w-md
-      mx-auto
-      mt-20
       "
     >
-      <h1
-        className="
-        text-3xl
-        font-bold
-        mb-6
-        "
-      >
-        Login
+
+      <h1 className="text-3xl font-bold">
+        Welcome Back
       </h1>
 
+      <p className="text-slate-500 mt-2 mb-8">
+        Login to your TechNova account
+      </p>
+
       <form
-        onSubmit={handleSubmit(
-          onSubmit
-        )}
+        onSubmit={handleSubmit(onSubmit)}
         className="space-y-4"
       >
 
@@ -66,37 +63,38 @@ export default function Login() {
           border
           p-3
           w-full
-          rounded-lg
+          rounded-xl
           "
         />
 
         <input
           type="password"
           placeholder="Password"
-          {...register(
-            "password"
-          )}
+          {...register("password")}
           className="
           border
           p-3
           w-full
-          rounded-lg
+          rounded-xl
           "
         />
 
         <button
           className="
+          w-full
           bg-blue-600
           text-white
           p-3
-          w-full
-          rounded-lg
+          rounded-xl
           "
         >
           Login
         </button>
 
       </form>
+
     </div>
-  );
+
+  </div>
+);
 }
