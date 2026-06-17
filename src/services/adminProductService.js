@@ -37,14 +37,27 @@ export const adminProductService = {
     if (error) throw error;
   },
 
-  async updateProduct(id, product) {
-    const { error } = await supabase
-      .from("products")
-      .update(product)
-      .eq("id", id);
+  async updateProduct(id, data) {
 
-    if (error) throw error;
-  },
+  console.log(
+    "UPDATE DATA:",
+    data
+  );
+
+  const result =
+    await supabase
+      .from("products")
+      .update(data)
+      .eq("id", id)
+      .select();
+
+  console.log(result);
+
+  if (result.error)
+    throw result.error;
+
+  return result.data;
+},
 
   async deleteProduct(id) {
     const { error } = await supabase
@@ -56,21 +69,24 @@ export const adminProductService = {
   },
 
   async uploadImage(file) {
-    const filename =
-      `${Date.now()}-${file.name}`;
+  const filename =
+    `${Date.now()}-${file.name}`;
 
-    const { error } =
-      await supabase.storage
-        .from("product-images")
-        .upload(filename, file);
+  const { data, error } =
+    await supabase.storage
+      .from("product-images")
+      .upload(filename, file);
 
-    if (error) throw error;
+  console.log("UPLOAD DATA:", data);
+  console.log("UPLOAD ERROR:", error);
 
-    const { data } =
-      supabase.storage
-        .from("product-images")
-        .getPublicUrl(filename);
+  if (error) throw error;
 
-    return data.publicUrl;
-  },
+  const { data: publicUrl } =
+    supabase.storage
+      .from("product-images")
+      .getPublicUrl(filename);
+
+  return publicUrl.publicUrl;
+}
 };

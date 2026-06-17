@@ -1,4 +1,6 @@
 import { supabase } from "./supabase";
+// services/authService.js
+
 
 export const authService = {
   async register(data) {
@@ -34,6 +36,14 @@ export const authService = {
   },
 
   async getCurrentUser() {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    return user;
+  },
+
+  async getUser() {
     const {
       data: { user },
     } = await supabase.auth.getUser();

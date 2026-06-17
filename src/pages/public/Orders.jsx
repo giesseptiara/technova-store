@@ -4,6 +4,8 @@ import MainLayout from "../../layouts/MainLayout";
 
 import { orderService } from "../../services/orderService";
 
+import { Link } from "react-router-dom";
+
 export default function Orders() {
   const [orders, setOrders] =
     useState([]);
@@ -29,20 +31,42 @@ export default function Orders() {
     loadOrders();
   }, []);
 
-  const getStatusClass = (
-    status
-  ) => {
-    switch (status) {
-      case "Approved":
-        return "bg-green-100 text-green-700";
+  const getStatusClass =
+  (status) => {
 
-      case "Rejected":
-        return "bg-red-100 text-red-700";
+    switch(status){
+
+      case "Completed":
+        return `
+        bg-green-100
+        text-green-700
+        `;
+
+      case "Processing":
+        return `
+        bg-blue-100
+        text-blue-700
+        `;
+
+      case "Shipped":
+        return `
+        bg-purple-100
+        text-purple-700
+        `;
+
+      case "Cancelled":
+        return `
+        bg-red-100
+        text-red-700
+        `;
 
       default:
-        return "bg-yellow-100 text-yellow-700";
+        return `
+        bg-yellow-100
+        text-yellow-700
+        `;
     }
-  };
+};
 
   return (
     <MainLayout>
@@ -95,6 +119,24 @@ export default function Orders() {
               Start shopping and
               create your first order.
             </p>
+
+            <Link
+  to="/products"
+  className="
+  inline-block
+  mt-6
+  bg-blue-600
+  hover:bg-blue-700
+  text-white
+  px-6
+  py-3
+  rounded-xl
+  font-semibold
+  transition
+  "
+>
+  Shop Now
+</Link>
           </div>
         ) : (
           <div className="space-y-6">
@@ -127,7 +169,7 @@ export default function Orders() {
                       text-xl
                       "
                     >
-                      Order #{order.id.slice(0, 8)}
+                      Order #{order.id}
                     </h3>
 
                     <p
@@ -201,8 +243,21 @@ export default function Orders() {
                     </p>
 
                     <h4 className="font-semibold">
-                      Processing
-                    </h4>
+  {order.status === "Pending" &&
+    "Waiting for confirmation"}
+
+  {order.status === "Processing" &&
+    "Being prepared"}
+
+  {order.status === "Shipped" &&
+    "On delivery"}
+
+  {order.status === "Completed" &&
+    "Delivered"}
+
+  {order.status === "Cancelled" &&
+    "Order cancelled"}
+</h4>
                   </div>
                 </div>
 

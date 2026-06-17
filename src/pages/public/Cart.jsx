@@ -4,6 +4,10 @@ import { Link } from "react-router-dom";
 
 import { useCartStore } from "../../store/cartStore";
 
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "../../services/supabase";
+
 export default function Cart() {
   const {
     cart,
@@ -23,6 +27,22 @@ export default function Cart() {
 
   const total =
     subtotal + shipping;
+
+  const navigate = useNavigate();
+
+useEffect(() => {
+  checkUser();
+}, []);
+
+const checkUser = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    navigate("/login");
+  }
+};
 
   return (
     <MainLayout>

@@ -10,7 +10,13 @@ import { productService } from "../../services/productService";
 
 import { useCartStore } from "../../store/cartStore";
 
+import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
+import { authService } from "../../services/authService";
+
 export default function ProductDetail() {
+    const navigate = useNavigate();
+
   const { id } = useParams();
 
   const [product, setProduct] =
@@ -19,6 +25,8 @@ export default function ProductDetail() {
   const [relatedProducts,
     setRelatedProducts] =
     useState([]);
+
+    
 
   const addToCart =
     useCartStore(
@@ -65,6 +73,46 @@ export default function ProductDetail() {
       </MainLayout>
     );
   }
+
+
+
+  const handleAddCart = async (
+  product
+) => {
+  const user =
+    await authService.getUser();
+
+  if (!user) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Login Required",
+    text:
+      "Please login first before adding products to cart",
+    confirmButtonText: "Login Now",
+    showCancelButton: true,
+    cancelButtonText: "Cancel",
+  });
+
+  if (result.isConfirmed) {
+    navigate("/login", {
+      state: {
+        redirectTo: `/products/${product.id}`,
+      },
+    });
+  }
+
+  return;
+}
+
+  addToCart(product);
+
+  Swal.fire({
+    icon: "success",
+    title: "Added To Cart",
+    timer: 1200,
+    showConfirmButton: false,
+  });
+};
 
   return (
     <MainLayout>
@@ -233,9 +281,9 @@ export default function ProductDetail() {
             {/* BUTTON */}
 
             <button
-              onClick={() =>
-                addToCart(product)
-              }
+  onClick={() =>
+    handleAddCart(product)
+  }
               className="
               mt-8
               w-full

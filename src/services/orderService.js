@@ -2,28 +2,45 @@ import { supabase } from "./supabase";
 
 export const orderService = {
   async createOrder({
-    userId,
-    customerName,
-    customerPhone,
-    shippingAddress,
-    paymentMethod,
-    totalPrice,
-    cartItems,
-  }) {
+  userId,
+  customerName,
+  customerPhone,
+  shippingAddress,
+  province,
+  city,
+  district,
+  postalCode,
+  addressType,
+  landmark,
+  mapsLink,
+  paymentMethod,
+  totalPrice,
+  cartItems,
+}){
     const { data: order, error } =
       await supabase
         .from("orders")
         .insert([
-          {
-            user_id: userId,
-            customer_name: customerName,
-            customer_phone: customerPhone,
-            shipping_address: shippingAddress,
-            payment_method: paymentMethod,
-            total_price: totalPrice,
-            status: "Pending",
-          },
-        ])
+  {
+  user_id: userId,
+  customer_name: customerName,
+  customer_phone: customerPhone,
+  shipping_address: shippingAddress,
+
+  province,
+  city,
+  district,
+  postal_code: postalCode,
+  address_type: addressType,
+  landmark,
+  maps_link: mapsLink,
+
+  payment_method: paymentMethod,
+  total_price: totalPrice,
+
+  status: "Waiting Payment",
+},
+])
         .select()
         .single();
 

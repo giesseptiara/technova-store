@@ -5,6 +5,7 @@ import AdminLayout from "../../layouts/AdminLayout";
 
 import { adminProductService } from "../../services/adminProductService";
 import { categoryService } from "../../services/categoryService";
+import Swal from "sweetalert2";
 
 export default function ProductForm() {
   const navigate = useNavigate();
@@ -64,17 +65,31 @@ export default function ProductForm() {
       }
 
       await adminProductService.createProduct({
-        ...form,
-        image_url: imageUrl,
-      });
+  ...form,
+  image_url: imageUrl,
+  price: Number(form.price),
+  stock: Number(form.stock),
+  category_id: form.category_id
+    ? Number(form.category_id)
+    : null,
+});
 
-      alert(
-        "Product created successfully"
-      );
+await Swal.fire({
+  icon: "success",
+  title: "Product Created",
+  text: "Product added successfully",
+  confirmButtonColor: "#2563eb",
+});
 
-      navigate("/admin/products");
+navigate("/admin/products");
+
     } catch (err) {
-      alert(err.message);
+  Swal.fire({
+    icon: "error",
+    title: "Oops...",
+    text: err.message,
+    confirmButtonColor: "#ef4444",
+  });
     } finally {
       setLoading(false);
     }
