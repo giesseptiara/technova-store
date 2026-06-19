@@ -9,12 +9,24 @@ import { useCartStore } from "../../store/cartStore";
 import { orderService } from "../../services/orderService";
 import Swal from "sweetalert2";
 import { supabase } from "../../services/supabase";
-import { useState } from "react";
+
+import {
+  useState,
+  useEffect,
+} from "react";
+useEffect(() => {
+  fetch(
+    "https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json"
+  )
+    .then((res) => res.json())
+    .then((data) =>
+      setProvinces(data)
+    );
+}, []);
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const [loading, setLoading] =
-  useState(false);
+
 
   const {
     cart,
@@ -22,10 +34,43 @@ export default function Checkout() {
     clearCart,
   } = useCartStore();
 
-  const {
-    register,
-    handleSubmit,
-  } = useForm();
+const {
+  register,
+  handleSubmit,
+  watch,
+} = useForm();
+
+const [mapsLink, setMapsLink] =
+  useState("");
+
+const [loading, setLoading] =
+  useState(false);
+
+const selectedPayment =
+  watch("payment_method");
+
+const [regencies, setRegencies] = useState([]);
+const [districts, setDistricts] = useState([]);
+
+const selectedProvince =
+  watch("province_id");
+
+const selectedRegency =
+  watch("city_id");
+  
+
+  const [provinces,
+setProvinces] =
+useState([]);
+useEffect(() => {
+  fetch(
+    "https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json"
+  )
+    .then((res) =>
+      res.json()
+    )
+    .then(setProvinces);
+}, []);
 
   const subtotal =
     getTotalPrice();
@@ -204,48 +249,90 @@ export default function Checkout() {
 
               <div className="grid md:grid-cols-2 gap-4">
 
-  <input
-    placeholder="Province"
+  <select
     {...register("province")}
-    className="
-    border
-    rounded-xl
-    p-4
-    "
-  />
+    onChange={async (e) => {
+      const provinceId = e.target.value;
 
-  <input
-    placeholder="City / Regency"
+      const res = await fetch(
+        `https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provinceId}.json`
+      );
+
+      const data = await res.json();
+
+      setRegencies(data);
+    }}
+    className="border rounded-xl p-4"
+  >
+    <option value="">
+      Select Province
+    </option>
+
+    {provinces.map((province) => (
+      <option
+        key={province.id}
+        value={province.id}
+      >
+        {province.name}
+      </option>
+    ))}
+  </select>
+
+  <select
     {...register("city")}
-    className="
-    border
-    rounded-xl
-    p-4
-    "
-  />
+    onChange={async (e) => {
+      const cityId = e.target.value;
+
+      const res = await fetch(
+        `https://www.emsifa.com/api-wilayah-indonesia/api/districts/${cityId}.json`
+      );
+
+      const data = await res.json();
+
+      setDistricts(data);
+    }}
+    className="border rounded-xl p-4"
+  >
+    <option value="">
+      Select Regency / City
+    </option>
+
+    {regencies.map((city) => (
+      <option
+        key={city.id}
+        value={city.name}
+      >
+        {city.name}
+      </option>
+    ))}
+  </select>
 
 </div>
 
 <div className="grid md:grid-cols-2 gap-4">
 
-  <input
-    placeholder="District"
+  <select
     {...register("district")}
-    className="
-    border
-    rounded-xl
-    p-4
-    "
-  />
+    className="border rounded-xl p-4"
+  >
+    <option value="">
+      Select District
+    </option>
+
+    {districts.map((district) => (
+      <option
+        key={district.id}
+        value={district.name}
+      >
+        {district.name}
+      </option>
+    ))}
+  </select>
 
   <input
     placeholder="Postal Code"
     {...register("postal_code")}
-    className="
-    border
-    rounded-xl
-    p-4
-    "
+    className="border rounded-xl p-4"
   />
 
 </div>
@@ -284,8 +371,11 @@ export default function Checkout() {
 />
 
 <input
-  placeholder="Google Maps Link"
+  placeholder="Paste Google Maps Link"
   {...register("maps_link")}
+  onChange={(e) =>
+    setMapsLink(e.target.value)
+  }
   className="
   w-full
   border
@@ -293,6 +383,27 @@ export default function Checkout() {
   p-4
   "
 />
+{mapsLink && (
+
+<div
+  className="
+  border
+  rounded-2xl
+  overflow-hidden
+  "
+>
+  <iframe
+    src={mapsLink.replace(
+      "/maps",
+      "/maps/embed"
+    )}
+    width="100%"
+    height="300"
+    loading="lazy"
+  />
+</div>
+
+)}
 
               <textarea
                 rows="4"
@@ -324,7 +435,12 @@ export default function Checkout() {
                 </label>
 
                 <select
-  {...register("payment_method")}
+  {...register(
+    "payment_method",
+    {
+      required: true,
+    }
+  )}
   className="
   w-full
   border
@@ -353,6 +469,46 @@ export default function Checkout() {
   </option>
 </select>
 
+{selectedPayment ===
+"QRIS" ? (
+
+<div
+  className="
+  bg-green-50
+  border
+  border-green-200
+  rounded-2xl
+  p-5
+  "
+>
+  <h3 className="font-bold mb-3">
+    QRIS Payment
+  </h3>
+
+  <img
+    src="/qris.png"
+    alt="QRIS"
+    className="
+    w-60
+    mx-auto
+    "
+  />
+
+  <p
+    className="
+    text-center
+    text-sm
+    text-slate-600
+    mt-3
+    "
+  >
+    Scan QRIS after
+    order creation.
+  </p>
+</div>
+
+) : (
+
 <div
   className="
   bg-blue-50
@@ -363,14 +519,14 @@ export default function Checkout() {
   "
 >
   <h3 className="font-bold mb-3">
-    Payment Information
+    Transfer Information
   </h3>
 
   <p>
-    Bank BCA
+    Bank {selectedPayment}
   </p>
 
-  <p className="font-semibold">
+  <p className="font-bold">
     1234567890
   </p>
 
@@ -380,13 +536,18 @@ export default function Checkout() {
 
   <hr className="my-3" />
 
-  <p className="text-sm text-slate-600">
-    Please transfer according to
-    your order total. Orders will
-    be processed after payment
-    verification.
+  <p
+    className="
+    text-sm
+    text-slate-600
+    "
+  >
+    Complete payment
+    within 24 hours.
   </p>
 </div>
+
+)}
 
               </div>
 
